@@ -25,11 +25,37 @@ from iiq3843_utils import configurar, construir_celda, integrar, perfiles, volta
 from rfbmodel1D.cells.cell import Cell
 
 SALIDA = Path("resultados"); SALIDA.mkdir(exist_ok=True)
+"""
+P31 — Distribución de corriente terciaria en el cátodo
+======================================================
+
+Compara:
+1. Modelo original (codigo).
+2. Modelo secundario (sin limitación por transferencia de masa).
+3. Modelo terciario (beta0 = D/delta).
+
+Realiza barridos de:
+- Espesor de capa límite (delta).
+- Densidad de corriente aplicada (J).
+- Estado de carga (SoC).
+"""
+
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+
+from iiq3843_utils import configurar, construir_celda, integrar, perfiles, voltaje
+from rfbmodel1D.cells.cell import Cell
+
+SALIDA = Path("resultados")
+SALIDA.mkdir(exist_ok=True)
+
 
 
 class CeldaTerciaria(Cell):
     modo  = "codigo"     # "codigo" (You et al.), "secundaria" (β0 → ∞) o "delta" (D/δ, TODO)
     delta = 50e-6        # espesor de capa límite [m] para el modo "delta"
+     
 
     def coeficiente_beta0(self):
         """Coeficiente de transferencia de masa β0 [m/s] usado en las concentraciones de superficie."""
@@ -39,8 +65,26 @@ class CeldaTerciaria(Cell):
         if self.modo == "secundaria":
             return 1e12                                # c_s = c_bulk: sin limitación de masa
         if self.modo == "delta":
-            raise NotImplementedError("TODO (P31): devuelva D/δ (elija y justifique D)")
+            # Corriente aplicada a la celda [A/m²] 
+            J_actual = self.J_impuesta
+            #Difusión efectiva en el cátodo [m²/s]
+            if J_actual < 0:
+                # Al ser una corriente negativa, el modo de operación es de descarga. 
+                # Por consiguiente, se utiliza la difusión de la especie V5 porque esta es la que se consume durante la descarga.  
+                D = self.cathode.D_V5_eff
+
+            elif J_actual > 0:
+                # Al ser una corriente positiva, el modo de operación es de carga.
+                # Por consiguiente, se utiliza la difusión de la especie V4 porque esta es la que se consume durante la carga.
+                D = self.cathode.D_V4_eff
+
+            else:
+                raise ValueError("La corriente aplicada debe ser distinta de cero")
+
+            return D / self.delta
+
         raise ValueError(self.modo)
+
 
     def concentraciones_superficie(self, eta, c_V4, c_V5, c_H):
         """Copia de cathode_surface_concentrations con β0 reemplazable."""
@@ -67,25 +111,190 @@ class CeldaTerciaria(Cell):
         i0 = F * self.cathode.reaction_rate_constant * c5**(1 - a) * c4**a * cH**(2 - 2 * a)
         return self.cathode.specific_surface_area * i0 * (
             (cs4 / c4) * np.exp((1 - a) * f * eta) - (cs5 / c5) * np.exp(-a * f * eta))
+    
 
+class Celda_modificada(CeldaTerciaria):
+    #Se crea una clase con los mismos parámetros y atributos de CeldaTerciaria.
+    #Se hace esto para poder modificar el valor de J_impuesto y delta sin que haya problemas de que se sobreescriba la clase original. 
+    J_impuesta = 0.0
+    modo = "delta"
+    delta = 50e-6
 
-J = -500.0
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-for modo in ("codigo", "secundaria"):
-    CeldaTerciaria.modo = modo
+def construir_celda_terciaria( soc, J, modo="delta", delta=50e-6):
+    """Construye y configura una celda terciaria en condición de operación galvanostática modificando la corriente, el modo y el espesor de la capa límite.
+    Parametros de entrada:
+    soc:Estado de carga de la celda. Es un float entre 0 y 1.
+    J: Densidad de corriente aplicada a la celda. Es un float que tiene unidades de A/m².
+    modo: Modo de cálculo del coeficiente beta de la celda. Puede ser "codigo", "secundaria" o "delta".
+    delta: Espesor de la capa límite de la celda. Es un float que tiene unidades de metros.
+    Retorna:
+    cell: Objeto de la clase Celda modificada que representa la celda terciaria.
+    y0: Condiciones iniciales de la celda.
+    yp0: Derivadas iniciales de la celda.
+    """
+    # Se modifica los atributos de la clase Celda_modificada. 
+    Celda_modificada.modo = modo 
+    Celda_modificada.delta = float(delta)
+    Celda_modificada.J_impuesta = float(J)
+    # Se configura la celda con los parámetros de entrada.
     configurar(T_C=32.0, NC=100, NM=60)
-    cell, y0, yp0 = construir_celda(0.75, "galvanostatico", J, clase=CeldaTerciaria)
+    #Se construye la celda terciaria con los parámetros de entrada.
+    cell, y0, yp0 = construir_celda(float(soc),"galvanostatico",float(J),clase=Celda_modificada)
+    return cell, y0, yp0
+
+def barrido_completo(densidad_corriente, SOC,modo_actual,deltas):
+    """
+    Función que realiza un barrido completo de diferentes densidades de corriente, estados de carga y espesores de capa límite.
+    Parametros de entrada:
+    densidad_corriente: La densidad de corriente a barrer. 
+    SOC:Estados de carga a barreres un float entre 0 y 1.
+    modo_actual: Modo de cálculo del coeficiente beta a barrer. 
+    deltas: Espesor de capa límite a barrer.
+    Salida:
+    V: float que indica el voltaje de la celda bajo las condiciones de operación sometidas.
+    p: diccionario que tiene los perfiles de corriente, concentración, entre otros.
+    """
+    # Barrido completo de diferentes densidades de corriente, estados de carga y espesores de capa límite.
+    cell, y0, yp0 = construir_celda_terciaria(
+                        SOC, densidad_corriente, modo=modo_actual, delta=float(deltas))
     sol = integrar(cell, y0, yp0, 300.0)
-    y = sol.y[:, -1]
-    p = perfiles(cell, y)
-    beta0 = cell.coeficiente_beta0()
-    j_lim = cell.cathode.specific_surface_area * cell.F * min(beta0, 1e6) * p["c_V5"]   # [A/m3], descarga
-    print(f"modo {modo:10s}: V = {voltaje(cell, y):.5f} V  η(colector) = {p['eta_ca'][0]*1e3:7.3f} mV  "
-          f"∫j dx = {np.sum(p['j_ca']*p['dx_ca']):8.2f} A/m2  β0 = {beta0:.3e} m/s  "
-          f"max |j|/j_lim = {np.max(np.abs(p['j_ca']) / j_lim):.3f}")
-    ax[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, label=modo)
-    ax[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, label=modo)
-ax[0].set(xlabel="x [mm]", ylabel="j [kA/m3]"); ax[0].legend()
-ax[1].set(xlabel="x [mm]", ylabel="η [mV]"); ax[1].legend()
-fig.tight_layout(); fig.savefig(SALIDA / "P31_distribucion.png", dpi=110)
-print("Listo: resultados/P31_distribucion.png. Ahora implemente el modo 'delta' y los barridos.")
+    if sol.success==False:#Si no se logra la convergencia, se sigue con la siguiente combinación.
+        print(f"No convergió: SoC={SOC}, J={densidad_corriente}, delta={deltas}")
+        raise ValueError("No se encontró solución")
+    elif sol.success== True:              
+        y = sol.y[:, -1]# 
+        p = perfiles(cell, y)
+        print("p:", p)
+        beta0 = cell.coeficiente_beta0()
+        V = voltaje(cell, y)
+        print(f"SoC={SOC:.2f} | " f"J={densidad_corriente:.0f} A/m²|" f"δ={deltas*1e6:.1f} µm | "  f"modo={modo_actual} |" f"V={V:.5f} V | "f"β0={beta0:.3e} m/s")
+        return V,p
+"""
+def calculos_deltas_iniciales():
+
+densidades_corriente=np.array([-500.0,-300.0,-400.0, -1500.0,-1000.0,-2000.0, -100.0, -200.0]) #Lista de densidades de corriente a barrer. Unidades de A/m².
+SOCs=np.array([0.2,0.4, 0.5,0.6, 0.75, 0.8]) #Lista de estados de carga a barrer. Float entre 0 y 1.
+
+
+
+
+
+
+
+    for soc in SOC:#barrido de diferentes estados de carga
+        for J in densidades_corriente:#barrido de diferentes densidades de corriente
+            for delta in deltas:#barrido de diferentes espesores de capa límite
+                cell, y0, yp0 = construir_celda_terciaria(
+                    soc, J, modo="delta", delta=float(delta))
+                sol = integrar(cell, y0, yp0, 300.0)
+                print("Sol sucess:", sol.success)
+
+                if sol.success==False:#Si no se logra la convergencia, se sigue con la siguiente combinación.
+                    print(f"No convergió: SoC={soc}, J={J}, delta={delta}")
+                    continue
+                
+                y = sol.y[:, -1]# 
+                p = perfiles(cell, y)
+                print("p:", p)
+
+                beta0 = cell.coeficiente_beta0()
+                V = voltaje(cell, y)
+
+                print(
+                    f"SoC={soc:.2f} | "
+                    f"J={J:.0f} A/m² | "
+                    f"delta={delta*1e6:.1f} µm | "
+                    f"V={V:.5f} V | "
+                    f"β0={beta0:.3e} m/s"
+                )
+
+            fig, ax = plt.subplots(1, 2, figsize=(12, 4))
+
+            for modo in modos:
+
+                cell, y0, yp0 = construir_celda_terciaria(
+                    soc, J, modo=modo, delta=float(peor_delta)
+                )
+
+                sol = integrar(cell, y0, yp0, 300.0)
+
+                if not sol.success:
+                    print(f"No convergió: SoC={soc}, J={J}, modo={modo}")
+                    continue
+
+                y = sol.y[:, -1]
+                p = perfiles(cell, y)
+
+                beta0 = cell.coeficiente_beta0()
+                V = voltaje(cell, y)
+
+                print(
+                    f"SoC={soc:.2f} | "
+                    f"J={J:.0f} A/m² | "
+                    f"modo={modo} | "
+                    f"V={V:.5f} V | "
+                    f"β0={beta0:.3e} m/s"
+                )
+                
+
+                if modo == "delta":
+                    etiqueta = f"Delta (δ={peor_delta*1e6:.1f} µm)"
+                else:
+                    etiqueta = modo
+
+                ax[0].plot(
+                    p["x_ca"] * 1e3,
+                    p["j_ca"] / 1e3,
+                    label=etiqueta
+                )
+
+                ax[1].plot(
+                    p["x_ca"] * 1e3,
+                    p["eta_ca"] * 1e3,
+                    label=etiqueta
+                )
+
+            ax[0].set(
+                xlabel="x [mm]",
+                ylabel="j [kA/m³]",
+                title="Distribución de corriente"
+            )
+
+            ax[1].set(
+                xlabel="x [mm]",
+                ylabel="η [mV]",
+                title="Sobrepotencial"
+            )
+
+            for a in ax:
+                a.legend()
+                a.grid(alpha=0.3)
+
+            fig.suptitle(
+                f"J = {J:.0f} A/m² | SoC = {soc:.2f} | "
+                f"δ = {peor_delta*1e6:.1f} µm"
+            )
+
+            fig.tight_layout()
+
+            archivo = SALIDA / (
+                f"P31_comparacion_J{abs(J):.0f}_SOC{soc:.2f}.png"
+            )
+
+            fig.savefig(archivo, dpi=200)
+
+            
+
+        print("Guardado en:", archivo.resolve())
+
+densidad_corriente = [-500, -1000]
+deltas=np.linspace(51.96e-6, 93.53e-6, 5)
+SOC=np.array([0.2, 0.4,0.75, 0.6, 0.8, 0.9])
+densidad_corriente=np.array([-500.0,-300.0,-400.0, -1500.0,-1000.0,-2000.0, -100.0, -200.0])
+
+for soc in SOC:
+
+    for j in densidad_corriente:
+
+        barrido_completo([j], [soc], deltas)
+        """
