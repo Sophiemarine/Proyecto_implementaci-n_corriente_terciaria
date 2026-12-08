@@ -233,8 +233,8 @@ def barrido_completo(densidad_corriente, SOC,modo_actual,deltas):
 
 
     
-densidades_corriente=np.array([-500.0,-300.0,-400.0, -1500.0,-1000.0,-2000.0, -100.0, -200.0]) #Lista de densidades de corriente a barrer. Unidades de A/m².
-SOCs=np.array([0.2,0.4, 0.5,0.6, 0.75, 0.8]) #Lista de estados de carga a barrer. Float entre 0 y 1.
+densidades_corriente=np.array([-500.0,-400.0, -1500.0,-1000.0,-2000.0, -100.0, -200.0]) #Lista de densidades de corriente a barrer. Unidades de A/m².
+SOCs=np.array([0.2,0.4, 0.6, 0.75, 0.8]) #Lista de estados de carga a barrer. Float entre 0 y 1.
 cell_anterior, y0_anterior, yp0_anterior = construir_celda_terciaria(SOCs[0], densidades_corriente[0], modo="delta", delta=float(1e-5))#Se realiza la construcción de la celda con un delta aleatorio para obtener el rango de delta que se utilizará en el barrido completo.
 lista_deltas = cell_anterior.calcular_delta()#Se calcula el rango de delta que se utilizará en el barrido completo.
 deltas = np.linspace(lista_deltas[0], lista_deltas[1], 5)#Se crea un rango de delta a partir del rango calculado.
@@ -242,6 +242,7 @@ modos = ["codigo", "secundaria","delta"]#Se definen los modos a barrer.
 for soc in SOCs:#barrido de diferentes estados de carga
     for J in densidades_corriente:#barrido de diferentes densidades de corriente
       fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+      fig2, ax2 = plt.subplots(1, 2, figsize=(11, 4))
       for modo in modos:
         if modo == "delta":
             for delta in deltas:#barrido de diferentes espesores de capa límite
@@ -254,8 +255,28 @@ for soc in SOCs:#barrido de diferentes estados de carga
                                       f"β0={beta0:.3e} m/s"
                                   )
                 label = f"delta={delta*1e6:.1f} µm"
+                fig2.suptitle(f"Distribución de corriente y sobrepotencial | SoC={soc:.2f} | J={J:.0f} A/m²")
+                ax2[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, label=label)
+                ax2[0].set(
+                    title="Distribución de corriente",
+                    xlabel="x [mm]",
+                    ylabel="j [kA/m³]"
+                )
+                ax2[1].set(
+                    title="Distribución de sobrepotencial",
+                    xlabel="x [mm]",
+                    ylabel="η [mV]"
+                )
+                ax2[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, label=label)
+                ax2[0].legend(); ax2[1].legend()
+                fig2.tight_layout()
+            archivo2 = SALIDA / (
+                    f"P31_SOC{soc:.2f}_J{J:.0f}_delta{delta*1e6:.2f}um.png"
+                )
+            fig2.savefig(archivo2, dpi=200, bbox_inches="tight")
+            plt.close(fig2)
         
-
+        
         V,p,beta0=barrido_completo(J, soc, modo, deltas[0])
         print(                              f"SoC={soc:.2f} | "
                                       f"J={J:.0f} A/m² | "
@@ -264,30 +285,30 @@ for soc in SOCs:#barrido de diferentes estados de carga
                                       f"β0={beta0:.3e} m/s"
                                   )
         
-
+        ax[0].set_title(f"Distribución de corriente | SoC={soc:.2f} | J={J:.0f} A/m²")
+        ax[1].set_title(f"Distribución de sobrepotencial | SoC={soc:.2f} | J={J:.0f} A/m²")
         ax[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, label=modo)
+        ax[0].set(
+                title="Distribución de corriente",
+                xlabel="x [mm]",
+                ylabel="j [kA/m³]"
+            )
+        
+        ax[1].set(
+                title="Distribución de sobrepotencial",
+                xlabel="x [mm]",
+                ylabel="η [mV]"
+            )
         ax[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, label=modo)
 
-    ax[0].set(
-        title="Distribución de corriente",
-        xlabel="x [mm]",
-        ylabel="j [kA/m³]"
-    )
 
-    ax[1].set(
-        title="Distribución de sobrepotencial",
-        xlabel="x [mm]",
-        ylabel="η [mV]"
-    )
 
-    for eje in ax:
-        eje.legend()
-        eje.grid(True, alpha=0.3)
+    
 
-    fig.tight_layout()
+    
 
-    archivo = SALIDA / (
-    f"P31_SOC{soc:.2f}_J{J:.0f}_delta{delta*1e6:.2f}um.png"
+        archivo = SALIDA / (
+        f"P31_SOC{soc:.2f}_J{J:.0f}_delta{deltas[-1]*1e6:.2f}um.png"
 )
     fig.savefig(archivo, dpi=200, bbox_inches="tight")
     
