@@ -88,73 +88,101 @@ cell_anterior, y0_anterior, yp0_anterior = construir_celda_terciaria(SOCs[0], de
 lista_deltas = cell_anterior.calcular_delta()#Se calcula el rango de delta que se utilizará en el barrido completo.
 deltas = np.linspace(lista_deltas[0], lista_deltas[1], 5)#Se crea un rango de delta a partir del rango calculado.
 modos = ["codigo", "secundaria","delta"]#Se definen los modos a barrer.
-for soc in SOCs:#barrido de diferentes estados de carga
-    for J in densidades_corriente:#barrido de diferentes densidades de corriente
-      fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-      fig2, ax2 = plt.subplots(1, 2, figsize=(11, 4))
-      for modo in modos:
-        if modo == "delta":
-            for delta in deltas:#barrido de diferentes espesores de capa límite
-                V,p,beta0=barrido_completo(J, soc, modo, delta)
-                print(
-                                      f"SoC={soc:.2f} | "
-                                      f"J={J:.0f} A/m² | "
-                                      f"delta={delta*1e6:.1f} µm | "
-                                      f"V={V:.5f} V | "
-                                      f"β0={beta0:.3e} m/s"
-                                  )
-                label = f"delta={delta*1e6:.1f} µm"
-                fig2.suptitle(f"Distribución de corriente y sobrepotencial | SoC={soc:.2f} | J={J:.0f} A/m²")
-                ax2[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, label=label)
-                ax2[0].set(
-                    title="Distribución de corriente",
-                    xlabel="x [mm]",
-                    ylabel="j [kA/m³]"
-                )
-                ax2[1].set(
-                    title="Distribución de sobrepotencial",
-                    xlabel="x [mm]",
-                    ylabel="η [mV]"
-                )
-                ax2[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, label=label)
-                ax2[0].legend(); ax2[1].legend()
-                fig2.tight_layout()
-            archivo2 = SALIDA / (
-                    f"P31_SOC{soc:.2f}_J{J:.0f}_delta{delta*1e6:.2f}um.png"
-                )
-            fig2.savefig(archivo2, dpi=200, bbox_inches="tight")
-            plt.close(fig2)
-        
-        
-        V,p,beta0=barrido_completo(J, soc, modo, deltas[0])
-        print(                              f"SoC={soc:.2f} | "
-                                      f"J={J:.0f} A/m² | "
-                                      f"modo={modo} | "
-                                      f"V={V:.5f} V | "
-                                      f"β0={beta0:.3e} m/s"
-                                  )
-        
-        ax[0].set_title(f"Distribución de corriente | SoC={soc:.2f} | J={J:.0f} A/m²")
-        ax[1].set_title(f"Distribución de sobrepotencial | SoC={soc:.2f} | J={J:.0f} A/m²")
-        ax[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, label=modo)
-        ax[0].set(
-                title="Distribución de corriente",
-                xlabel="x [mm]",
-                ylabel="j [kA/m³]"
+ESTILOS_MODO = {
+    "codigo": {"color": "#1f77b4", "linestyle": "-", "linewidth": 2.0, "label": "Código"},
+    "secundaria": {"color": "#d62728", "linestyle": "--", "linewidth": 2.0, "label": "Secundaria"},
+    "delta": {"color": "#2ca02c", "linestyle": "-.", "linewidth": 2.0, "label": "Delta"},
+}
+PALETA_DELTA = ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e"]
+ESTILOS_LINEA_DELTA = ["-", "--", "-.", ":", (0, (3, 1, 1, 1))]
+
+
+def estilizar_eje(ax, titulo, xlabel, ylabel):
+    ax.set_title(titulo, fontsize=11, fontweight="semibold", pad=8)
+    ax.set_xlabel(xlabel, fontsize=10)
+    ax.set_ylabel(ylabel, fontsize=10)
+    ax.grid(True, linestyle="--", alpha=0.3)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(frameon=True, framealpha=0.9, fontsize=8.5, loc="best")
+
+
+ESTILOS_ETA_TM = {
+    (0.2, -500.0): {"color": "#1f77b4", "linestyle": "-", "marker": "o", "label": "SoC = 0.20, J = -500 A/m²"},
+    (0.2, -1000.0): {"color": "#1f77b4", "linestyle": "--", "marker": "s", "label": "SoC = 0.20, J = -1000 A/m²"},
+    (0.75, -500.0): {"color": "#d62728", "linestyle": "-", "marker": "^", "label": "SoC = 0.75, J = -500 A/m²"},
+    (0.75, -1000.0): {"color": "#d62728", "linestyle": "--", "marker": "D", "label": "SoC = 0.75, J = -1000 A/m²"},
+}
+resultados_eta_tm = {}
+
+for soc in SOCs:  # barrido de diferentes estados de carga
+    for J in densidades_corriente:  # barrido de diferentes densidades de corriente
+        fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
+        fig2, ax2 = plt.subplots(1, 2, figsize=(12, 4.5))
+        fig.suptitle(f"Comparación de modos | SoC = {soc:.2f} | J = {J:.0f} A/m²", fontsize=12, fontweight="bold")
+        fig2.suptitle(f"Barrido de δ | SoC = {soc:.2f} | J = {J:.0f} A/m²", fontsize=12, fontweight="bold")
+
+        V_delta_list = []
+        V_sec = None
+
+        for modo in modos:
+            if modo == "delta":
+                for idx, delta in enumerate(deltas):  # barrido de diferentes espesores de capa límite
+                    V, p, beta0 = barrido_completo(J, soc, modo, delta)
+                    V_delta_list.append(V)
+                    print(
+                        f"SoC={soc:.2f} | "
+                        f"J={J:.0f} A/m² | "
+                        f"delta={delta*1e6:.1f} µm | "
+                        f"V={V:.5f} V | "
+                        f"β0={beta0:.3e} m/s"
+                    )
+                    label = f"δ = {delta*1e6:.1f} µm"
+                    color = PALETA_DELTA[idx % len(PALETA_DELTA)]
+                    ls = ESTILOS_LINEA_DELTA[idx % len(ESTILOS_LINEA_DELTA)]
+                    ax2[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, color=color, linestyle=ls, linewidth=1.8, label=label)
+                    ax2[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, color=color, linestyle=ls, linewidth=1.8, label=label)
+
+                estilizar_eje(ax2[0], "Distribución de corriente", "x [mm]", "j [kA/m³]")
+                estilizar_eje(ax2[1], "Distribución de sobrepotencial", "x [mm]", "η [mV]")
+                fig2.tight_layout(rect=[0, 0, 1, 0.94])
+                archivo2 = SALIDA / f"P31_SOC{soc:.2f}_J{J:.0f}_delta_barrido.png"
+                fig2.savefig(archivo2, dpi=300, bbox_inches="tight")
+                plt.close(fig2)
+
+            V, p, beta0 = barrido_completo(J, soc, modo, deltas[0])
+            if modo == "secundaria":
+                V_sec = V
+            print(
+                f"SoC={soc:.2f} | "
+                f"J={J:.0f} A/m² | "
+                f"modo={modo} | "
+                f"V={V:.5f} V | "
+                f"β0={beta0:.3e} m/s"
             )
-        
-        ax[1].set(
-                title="Distribución de sobrepotencial",
-                xlabel="x [mm]",
-                ylabel="η [mV]"
-            )
-        ax[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, label=modo)
-        fig.tight_layout()
-        archivo = SALIDA / (
-                            f"P31_SOC{soc:.2f}_J{J:.0f}.png"
-                        )
-        fig.savefig(archivo, dpi=200, bbox_inches="tight")
+            estilo = ESTILOS_MODO[modo]
+            ax[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, **estilo)
+            ax[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, **estilo)
+
+        if V_sec is not None and V_delta_list:
+            resultados_eta_tm[(float(soc), float(J))] = (V_sec - np.array(V_delta_list)) * 1e3
+
+        estilizar_eje(ax[0], "Distribución de corriente", "x [mm]", "j [kA/m³]")
+        estilizar_eje(ax[1], "Distribución de sobrepotencial", "x [mm]", "η [mV]")
+        fig.tight_layout(rect=[0, 0, 1, 0.94])
+        archivo = SALIDA / f"P31_SOC{soc:.2f}_J{J:.0f}.png"
+        fig.savefig(archivo, dpi=300, bbox_inches="tight")
         plt.close(fig)
+
+fig_tm, ax_tm = plt.subplots(figsize=(7.5, 4.8))
+for (soc_val, J_val), eta_tm_mV in resultados_eta_tm.items():
+    estilo_tm = ESTILOS_ETA_TM[(soc_val, J_val)]
+    ax_tm.plot(deltas * 1e6, eta_tm_mV, linewidth=2.0, markersize=6, **estilo_tm)
+
+estilizar_eje(ax_tm, "Sobrepotencial de transferencia de masa (η_tm = V_sec − V)", "δ [µm]", "η_tm [mV]")
+fig_tm.tight_layout()
+fig_tm.savefig(SALIDA / "P31_eta_tm_vs_delta.png", dpi=300, bbox_inches="tight")
+plt.close(fig_tm)
 
 
 
