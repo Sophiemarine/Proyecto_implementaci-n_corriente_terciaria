@@ -48,7 +48,7 @@ def solve_velocity(self):
         H_ch    = self.cathode.channel_depth  # Height of cathode channel [m]
         rho_ca  = self.cathode.rho_ca   # Density of cathode electrolyte [kg/m3]
         D_ch    = 2 * W_ch * H_ch / (W_ch + H_ch) # Hydraulic diameter of channel [m]
-        Re      = rho_ca * (Q_ch/self.n_channel)  * D_ch / (mu_ca * W_ch * H_ch) # Reynolds number in channel [-], dividirlo por el número de canales antes estaba considerando que no existían tres canales paralelos
+        Re      = rho_ca * (Q_ch/self.cathode.n_channel)  * D_ch / (mu_ca * W_ch * H_ch) # Reynolds number in channel [-], dividirlo por el número de canales antes estaba considerando que no existían tres canales paralelos
         zeta_ch   = (10.35 * np.exp(-3.4 * H_ch / W_ch) + 13.84) * (1/Re)
         n_bend    = self.cathode.n_bend # Number of bends in the channel [-]
         zeta_bend = self.cathode.zeta_bend # Pressure drop coefficient for each bend [-]
