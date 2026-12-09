@@ -279,7 +279,16 @@ Con el archivo 'caso_original.py' se puede observar que se cumple con todos los 
 Por otro lado, mediante el barrido de densidades de corriente y estados de carga iniciales,se pudo observar la diferencia de potencial entre el voltaje calculado por la resta matricial entre la distribución terciaria calculada por los deltas y la distribución terciaria secundaria 
 ![alt text](barridos/caso_inicial/resultados/P31_eta_tm_vs_delta.png)
 
-Se puede visualizar que la diferencia de potencial se hace más evidente en densidades de corrientes altas 
+Se puede visualizar que la diferencia de potencial se hace más evidente en densidades de corrientes altas y en bajos valores de estado de carga de batería. Esto se debe a que en altas densidades de corriente aumenta la tasa de reacción por la ley de Faraday. Por otra parte, un valor bajo de SOC indica que la concentración del reactante en comparación de la concentración de vanadio total. Al existir una menor disponibilidad de reactantes, se disminuye la densidad de corriente límite y la cantidad máximo que puede traslaar a la superficie. Además, en todos los casos  a medida que aumenta el espesor de la capa límite se puede visualizar que existe un incremento en la diferencia entre ambas densidades de corriente. Según las clases, se menciona que a medida que incrementa la densidad de corriente los efectos de los fenómenos de transporte se hacen más relevante. Con esta modelación, se puede visualizar que lo mencionado en clases.
+
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-500.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-500_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-1000_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-1000.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-500_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-500.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-1000_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-1000.png)
+
+
+
+A partir de estas imágenes, se observa que la limitación al transporte de masa es más pronunciada cerca del colector (
+x=0). Esto puede deberse a que el consumo de reactante es mayor porque los electrones recorren una menor distancia para participar en la reacción, lo que reduce la pérdida de potencial óhmico y favorece una cinética de reacción más rápida. Como resultado, el reactante se agota con mayor rapidez y se genera un mayor gradiente entre la concentración superficial y la del seno, incrementando la pérdida por transferencia de masa.
+
+En consecuencia, cerca del colector el modo con capa límite (𝛿) presenta un mayor sobrepotencial y una mayor diferencia respecto a los demás casos (y con respecto a diferentes x), ya que incorpora explícitamente la resistencia de capa límite en su formulación. Asimismo, un mayor espesor de capa límite (δ) se asocia con un mayor sobrepotencial debido a que dificulta la difusión.
 
 
 
@@ -292,71 +301,11 @@ Se puede visualizar que la diferencia de potencial se hace más evidente en dens
 
 
 
-- **Discretización y malla:** Dominio 1D en el cátodo; prueba de sensibilidad de malla entre `NC = 100` y `NC = 200`.
-- **Integración temporal:** Corridas de $300\text{ s}$ con una instancia de celda por corrida, ejecutando `configurar` antes de cada `construir_celda`.
-- **Criterios de verificación:**
-  - Conservación de carga: $\left|\int j\,dx - i\right| / |i| < 1\%$.
-  - Límite de corriente: $\max |j| / j_{\text{lim}} < 1$ en todos los nodos.
-  - Consistencia en el límite $\delta \to 0$: $V \to V_{\text{secundaria}}$ y recuperación del comportamiento secundario.
 
 
 
 
 
-
-
-
-
-
-
-
----
-
-## 3. Modelo matemático
-
-### Números adimensionales y concentraciones superficiales
-- Números de Damköhler locales definidos en el código:
-  $$\Psi_3 = \frac{k}{\beta_0}\left(\frac{c_{\text{V5}}}{c_{\text{V4}}}\right)^{\alpha} c_{\text{H}}^{2-2\alpha} e^{(1-\alpha)f\eta}, \qquad \Psi_4 = \frac{k}{\beta_0}\left(\frac{c_{\text{V4}}}{c_{\text{V5}}}\right)^{1-\alpha} c_{\text{H}}^{2-2\alpha} e^{-\alpha f\eta}$$
-- Concentraciones en la superficie de la fibra:
-  $$c_{\text{V4}}^s = \frac{\Psi_4 c_{\text{V5}} + (1+\Psi_4)c_{\text{V4}}}{1+\Psi_3+\Psi_4}, \qquad c_{\text{V5}}^s = \frac{\Psi_3 c_{\text{V4}} + (1+\Psi_3)c_{\text{V5}}}{1+\Psi_3+\Psi_4}$$
-- Límite secundario ($\beta_0 \to \infty$): $\Psi \to 0$ y $c^s \to c$.
-
-### Parametrización con $\delta$, corriente límite y sobrepotencial
-- Coeficiente de transferencia de masa en modo `"delta"`:
-  $$k_m = \frac{D}{\delta}$$
-- Número de Damköhler como relación entre velocidades de reacción y transporte:
-  $$Da = \frac{k}{\beta_0}$$
-- Corriente límite local en descarga:
-  $$j_{\text{lim}} = a F \beta_0 c_{\text{V5}}$$
-- Sobrepotencial de transferencia de masa en descarga:
-  $$\eta_{\text{tm}} = V_{\text{secundaria}} - V_{\text{terciaria}}$$
-
----
-
-## 4. Métodos numéricos y código
-
-### Métodos numéricos
-- **Discretización y malla:** Dominio 1D en el cátodo; prueba de sensibilidad de malla entre `NC = 100` y `NC = 200`.
-- **Integración temporal:** Corridas de $300\text{ s}$ con una instancia de celda por corrida, ejecutando `configurar` antes de cada `construir_celda`.
-- **Criterios de verificación:**
-  - Conservación de carga: $\left|\int j\,dx - i\right| / |i| < 1\%$.
-  - Límite de corriente: $\max |j| / j_{\text{lim}} < 1$ en todos los nodos.
-  - Consistencia en el límite $\delta \to 0$: $V \to V_{\text{secundaria}}$ y recuperación del comportamiento secundario.
-
-### Código (`tutoriales/P31_inicio.py`, `butler_volmer.py`, `src/corriente_terciaria.py`)
-- **Correspondencia de ecuaciones:** [Anotar qué líneas de `butler_volmer.py` y `CeldaTerciaria` corresponden a $\Psi_3$, $\Psi_4$, $c_{\text{V4}}^s$, $c_{\text{V5}}^s$ y $j_{\text{lim}}$].
-- **Modo `"delta"`:** En `coeficiente_beta0`, retornar $D/\delta$ y recorrer los valores configurados en `CeldaTerciaria.delta`.
-- [Insertar o enlazar fragmentos clave de código].
-
----
-
-## 5. Análisis comparativo (caso base vs. caso nuevo)
-
-- **Comparación en caso base ($500\text{ A/m}^2$, $\text{SoC } 0,75$, $300\text{ s}$):** Contraste entre límite secundario, modo `"codigo"` y $\delta = 10, 50, 200, 500\ \mu\text{m}$ sobre $j(x)$, $\eta(x)$ y voltaje $V$, incluyendo la concentración de corriente cerca del colector.
-- **Barrido $\delta \times \text{corriente} \times \text{SoC}$:** Evolución de $\eta_{\text{tm}}$ frente a $\delta$, identificación del espesor $\delta$ desde el cual se superan $10\text{ mV}$ e interpretación mediante $j / j_{\text{lim}}$ (efecto de menor $c_{\text{V5}}$ y menor $j_{\text{lim}}$ a bajo SoC durante la descarga).
-- **Control de errores frecuentes:** Distinguir $j$ volumétrica ($\text{A/m}^3$) de $i$ geométrica ($\text{A/m}^2$), emplear $c_{\text{V5}}$ (no $c_{\text{V4}}$) en $j_{\text{lim}}$ en descarga, declarar el sustento de $\delta$ y comparar a igual SoC.
-
----
 
 ## 6. Conclusiones
 
@@ -369,5 +318,10 @@ Se puede visualizar que la diferencia de potencial se hace más evidente en dens
 [1]Becker,M;Turek,T. New Mass Transport Correlation for Vanadium Redox-Flow Batteries Based on a Model-Assisted Parameter Estimation. Batteries 2023, 9, 253. (DOI:https://doi.org/10.3390/batteries9050253)
 
 [2]Kok,M.D.R;Jervis,R;Tranter,T.G;Sadeghi,A.M;Brett,D.J.L;Shearing,P.R;Gostick.J.T. Mass Transfer in Fibrous Media with Varying Anisotropy for Flow Battery Electrodes: Direct Numerical Simulations with 3D X-ray Computed Tomography. Chem. Eng. Sci. 2019, 196, 104–115. (DOI:https://doi.org/10.1016/j.ces.2018.10.049.) 
+
+## Declaración de IA
+Se utiliza Gemini para la creación de subagentes, para la formulación de tablas y para la redacción. Posteriormente, los resultados son comprobados y revisados. 
+https://gemini.google.com/app/9d71fb982c22d876?utm_source=app_launcher&utm_medium=owned&utm_campaign=base_all
+También, se utiliza Antigravity para la formulación de gráficos y de códigos de compruebación.
 
 
