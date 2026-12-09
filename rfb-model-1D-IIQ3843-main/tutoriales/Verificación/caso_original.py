@@ -77,8 +77,3 @@ for nc in [100, 200]:
     resultados.append(res)
 
     print(res)
-tabla = pd.DataFrame(resultados)
-
-print(tabla.T.to_string())
-
-tabla.to_csv(SALIDA / "P31_verificacion.csv", index=False)
