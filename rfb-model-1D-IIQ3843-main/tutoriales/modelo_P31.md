@@ -223,7 +223,8 @@ $$
 $$
 Se debe mencionar que para asegurar independencia de mallas, se realiza una corrida que calcula el voltaje, ∫j dx y su diferencia para NC=100 y NC=200.
 
-A través del agente Criterio.md de
+A través del agente Criterio.md, se le pide una forma de abordar el problema de la malla no uniforme. En la primera entrega me otorgó un código que confirmaba que no era uniforme la malla y una aproximación. Sin embargo, me di cuenta que existía una incongruencia en la definición de dx porque los dx mínimos y máximos de NC=100 y de NC=200 eran los mismos. Por consiguiente, lo otorgado estaba incorrecto y se corrigió mediante definir dx como:
+$$dx=np.array(cell_cod.mesh.cathode_mesh.dx) $$
 
 **Implementación de código**
 
@@ -233,14 +234,52 @@ Por otra parte, en la subcarpeta barridos se realiza un barrido de diferentes de
 
 Por último,se tiene una subcarpeta llamada verificación que permite evaluar los criterios de convergencia mencionados.
 
-**Párametros**
+**Párametros:**
+Los parámetros utilizados en esta implementación fueron los siguientes.
+## Parámetros del modelo
 
+| Parámetro | Símbolo | Valor | Unidad |
+|---|:---:|:---:|:---:|
+| Espesor de capa límite | $\delta$ | Variable | m |
+| Densidad de corriente impuesta | $J$ | -500, -1000 | A/m² |
+| Estado de carga inicial | $SoC_0$ | 0,20; 0,75 | — |
+| Difusividad efectiva de V(V) | $D_{\mathrm{V5,eff}}$ | Calculado | m²/s |
+| Difusividad efectiva de V(IV) | $D_{\mathrm{V4,eff}}$ | Calculado | m²/s |
+| Diámetro de fibra | $d_f$ | $1.76\times10^{-5}$ | m |
+| Viscosidad dinámica | $\mu$ | Por confirmar | Pa·s |
+| Densidad del electrolito | $\rho$ | 1350 | kg/m³ |
+| Velocidad superficial del electrolito | $u_{ip}$ | Calculado | m/s |
+| Área superficial específica activa | $a_s$ | 30000 | m²/m³ |
+| Coeficiente de transferencia de carga | $\alpha$ | 0,5 | — |
+| Temperatura | $T$ | 305,15 | K |
+| Constante de Faraday | $F$ | 96485,33 | C/mol |
+| Constante universal de los gases | $R$ | 8,314 | J/(mol·K) |
+| Coeficiente de transferencia de masa | $\beta_0$ | $D/\delta$ (modo delta) | m/s |
 
 
 **Resultados y disusión**
+Con el archivo 'caso_original.py' se puede observar que se cumple con todos los criterios de verificación. 
+| Parámetro / Métrica | `NC = 100` | `NC = 200` | Diferencia (`NC = 200` − `NC = 100`) |
+| :--- | :--- | :--- | :--- |
+| **`es_uniforme`** | `False` | `False` | — |
+| **`dx_min`** | `0.0027782721979581204` | `0.0027782721979581204` | `0` |
+| **`dx_max`** | `0.006564957597035681` | `0.006564957597035681` | `0` |
+| **`V_orig`** | `1.1250768673146356` | `1.125040946839289` | `-3.59204753466e-05` |
+| **`V_cod`** | `1.1250409468500617` | `1.1250409468449203` | `-5.1414e-12` |
+| **`V_sec`** | `1.1252764398011494` | `1.1252764398043724` | `+3.223e-12` |
+| **`err_V_orig_cod`** | `3.592046457390197e-05` | `5.631273225503719e-12` | `-3.5920458942628466e-05` |
+| **`err_V_cod_sec`** | `0.0002354929510877124` | `0.00023549295945213267` | `+8.36442023e-12` |
+| **`int_j_dx`** | `-108695.91310844835` | `-108695.91311173292` | `-3.28457e-06` |
+| **`err_carga_pct`** | `21639.18262168967` | `21639.18262346583` | `+1.77616e-06` |
+| **`beta0`** | `1000000000000.0` (`1e12`) | `1000000000000.0` (`1e12`) | `0.0` |
+| **`max_j_jlim`** | `3.6164322388904434e-19` | `3.6164322391835093e-19` | `+2.930659e-29` |
+| **`soc_tanque`** | `0.742724527724992` | `0.742724527721994` | `-2.998e-12` |
 
 
+Por otro lado, mediante el barrido de densidades de corriente y estados de carga iniciales,se pudo observar la diferencia de potencial entre el voltaje calculado por la resta matricial entre la distribución terciaria calculada por los deltas y la distribución terciaria secundaria 
+![alt text](barridos/caso_inicial/resultados/P31_eta_tm_vs_delta.png)
 
+Se puede visualizar que la diferencia de potencial se hace más evidente en densidades de corrientes altas 
 
 
 
