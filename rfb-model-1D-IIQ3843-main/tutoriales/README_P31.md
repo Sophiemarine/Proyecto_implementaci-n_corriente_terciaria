@@ -2,17 +2,13 @@
 
 ## Marco teórico
 Actualmente, ha incrementado la frecuencia y la intensidad de los desastres climáticos, 
-
-
 provocando la necesidad de adaptación por parte de gobiernos y la población. Para mitigar estos efectos del calentamiento global es esencial reducir las emisiones de gases de efecto invernadero con la finalidad de desacelerar el aumento de la temperatura. En este contexto, el desarrollo de generación de energía a partir de energías renovables ha tomado relevancia porque el sector energético es el responsable de más del $75\%$ de la emisión de gases de efecto invernadero[1]. 
 
-Es importante mencionar que las energías renovables se caracterizan por ser intermitentes, es decir, que existe una cierta variabilidad en la producción de energía debido a su dependencia de las condiciones metereológicas[2].Como consecuencia, existen períodos donde la generación energía no logra satisfacer la demanda y otros donde se generan excedentes de energía[2]. En este contexto, Chile pierde aproximadamente **$6205$ $GWh$ de energía,** 
+Es importante mencionar que las energías renovables se caracterizan por ser intermitentes, es decir, que existe una cierta variabilidad en la producción de energía debido a su dependencia de las condiciones metereológicas[2].Como consecuencia, existen períodos donde la generación energía no logra satisfacer la demanda y otros donde se generan excedentes de energía[2]. En este contexto, Chile pierde aproximadamente **$6205$ $GWh$ de energía**.
 
-Este problema se puede visualizar en que 
+Por consecuencia, se busca utilizar herramientas de almacenamiento de energía. Una de las principales son las baterías de flujo redox. En partícular, las de vanadio porque tienen altos ciclos de vida útil y otorga una mayor seguridad para la población. 
 
-
-
-Se debe mencionar que Chile presenta una ventaja en la producción de energía renovables
+Sin embargo, la mayor dificultad de implementar esta tecnología es que no se conocen las condiciones óptimas de operación para densidades de corriente alta. Existen pocos modelos que modelan densidad de corriente alta y no se considera en la modelación el espesor de la capa límita.
 
 
 

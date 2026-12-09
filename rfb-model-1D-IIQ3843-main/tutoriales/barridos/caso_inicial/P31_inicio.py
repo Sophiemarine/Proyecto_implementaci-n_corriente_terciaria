@@ -113,8 +113,14 @@ class CeldaTerciaria(Cell):
     
 
 
+ESTILOS_MODO = {
+    "codigo": {"color": "#1f77b4", "linestyle": "-", "linewidth": 2.0, "label": "Código"},
+    "secundaria": {"color": "#d62728", "linestyle": "--", "linewidth": 2.0, "label": "Secundaria"},
+}
+
 J = -500.0
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
+fig.suptitle(f"Distribución en el cátodo | SoC = 0.75 | J = {J:.0f} A/m²", fontsize=12, fontweight="bold")
 for modo in ("codigo", "secundaria"):
     CeldaTerciaria.modo = modo
     configurar(T_C=32.0, NC=100, NM=60)
@@ -127,9 +133,23 @@ for modo in ("codigo", "secundaria"):
     print(f"modo {modo:10s}: V = {voltaje(cell, y):.5f} V  η(colector) = {p['eta_ca'][0]*1e3:7.3f} mV  "
           f"∫j dx = {np.sum(p['j_ca']*p['dx_ca']):8.2f} A/m2  β0 = {beta0:.3e} m/s  "
           f"max |j|/j_lim = {np.max(np.abs(p['j_ca']) / j_lim):.3f}")
-    ax[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, label=modo)
-    ax[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, label=modo)
-ax[0].set(xlabel="x [mm]", ylabel="j [kA/m3]"); ax[0].legend()
-ax[1].set(xlabel="x [mm]", ylabel="η [mV]"); ax[1].legend()
-fig.tight_layout(); fig.savefig(SALIDA / "P31_distribucion.png", dpi=110)
+    estilo = ESTILOS_MODO[modo]
+    ax[0].plot(p["x_ca"] * 1e3, p["j_ca"] / 1e3, **estilo)
+    ax[1].plot(p["x_ca"] * 1e3, p["eta_ca"] * 1e3, **estilo)
+
+for eje, titulo, ylabel in (
+    (ax[0], "Distribución de corriente", "j [kA/m³]"),
+    (ax[1], "Distribución de sobrepotencial", "η [mV]"),
+):
+    eje.set_title(titulo, fontsize=11, fontweight="semibold", pad=8)
+    eje.set_xlabel("x [mm]", fontsize=10)
+    eje.set_ylabel(ylabel, fontsize=10)
+    eje.grid(True, linestyle="--", alpha=0.3)
+    eje.spines["top"].set_visible(False)
+    eje.spines["right"].set_visible(False)
+    eje.legend(frameon=True, framealpha=0.9, fontsize=8.5, loc="best")
+
+fig.tight_layout(rect=[0, 0, 1, 0.94])
+fig.savefig(SALIDA / "P31_distribucion.png", dpi=300, bbox_inches="tight")
+plt.close(fig)
 print("Listo: resultados/P31_distribucion.png. Ahora implemente el modo 'delta' y los barridos.")
