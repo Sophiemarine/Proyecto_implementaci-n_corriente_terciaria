@@ -35,7 +35,7 @@ def solve_velocity(self):
         d_f         = self.d_f              # Fiber diameter [m]
         mu_ca       = self.cathode.mu_ca    # Dynamic viscosity of cathode electrolyte [Pa s]
         K_KC        = self.K_KC             # Kozeny-Carman constant [-]
-        K_ca        = (porosity_ca * d_f**2)/(K_KC * (1-porosity_ca)**2) # Permeability of cathode [m2]
+        K_ca        = (porosity_ca**2 * d_f**2)/(K_KC * (1-porosity_ca)**2) # Permeability of cathode [m2], modificada porque la ecuación correcta tiene la porosidad elevado al cuadrado
         h_ca        = self.cathode.height    # Height of cathode channel [m]
         w_ca        = self.cathode.width     # Width of cathode channel [m]
         t_ca        = self.cathode.thickness # Thickness of cathode [m]
@@ -48,7 +48,7 @@ def solve_velocity(self):
         H_ch    = self.cathode.channel_depth  # Height of cathode channel [m]
         rho_ca  = self.cathode.rho_ca   # Density of cathode electrolyte [kg/m3]
         D_ch    = 2 * W_ch * H_ch / (W_ch + H_ch) # Hydraulic diameter of channel [m]
-        Re      = rho_ca * Q_ch  * D_ch / (mu_ca * W_ch * H_ch) # Reynolds number in channel [-]
+        Re      = rho_ca * (Q_ch/self.n_channel)  * D_ch / (mu_ca * W_ch * H_ch) # Reynolds number in channel [-], dividirlo por el número de canales antes estaba considerando que no existían tres canales paralelos
         zeta_ch   = (10.35 * np.exp(-3.4 * H_ch / W_ch) + 13.84) * (1/Re)
         n_bend    = self.cathode.n_bend # Number of bends in the channel [-]
         zeta_bend = self.cathode.zeta_bend # Pressure drop coefficient for each bend [-]
@@ -60,8 +60,8 @@ def solve_velocity(self):
     if sol.converged:
         Q_ca = sol.root
         self.cathode.Q_ca = Q_ca
-        self.cathode.u_ip = Q_ca / (self.cathode.width * self.cathode.thickness) # Superficial velocity in cathode [m/s]. Divide by porosity to get interstitial velocity.
-        self.cathode.u_ch = (Q - Q_ca) / (self.cathode.channel_width * self.cathode.channel_depth) # Average velocity in channel [m/s]
+        self.cathode.u_ip = Q_ca / (self.cathode.width * self.cathode.thickness*self.cathode.porosity) # Superficial velocity in cathode [m/s]. Divide by porosity to get interstitial velocity.
+        self.cathode.u_ch = (Q - Q_ca) / (self.cathode.channel_width * self.cathode.channel_depth*self.cathode.n_channel) # Average velocity in channel [m/s]
     else:
         raise ValueError("Failed to solve for cathode volumetric flow rate Q_ca.")
     
