@@ -321,5 +321,10 @@ En conclusión, se puede visualizar que a medida que incrementa la capa límite 
 Se utiliza Gemini para la creación de subagentes, para la formulación de tablas y para la redacción. Posteriormente, los resultados son comprobados y revisados. 
 https://gemini.google.com/app/9d71fb982c22d876?utm_source=app_launcher&utm_medium=owned&utm_campaign=base_all
 También, se utiliza Antigravity para la formulación de gráficos y de códigos de compruebación.
+Transcripción conversación Antigravity:
 
+![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.36.47 p.m..png>)
 
+![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.37.33 p.m..png>)
+
+![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.38.39 p.m..png>)
