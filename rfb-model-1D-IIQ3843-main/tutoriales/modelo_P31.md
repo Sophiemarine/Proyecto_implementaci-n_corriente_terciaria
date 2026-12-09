@@ -309,9 +309,7 @@ En consecuencia, cerca del colector el modo con capa límite (𝛿) presenta un 
 
 ## 6. Conclusiones
 
-- [Resumen del impacto de $\delta$ sobre $j(x)$ y sobrepotencial].
-- [Valor o rango de $\delta$ a partir del cual $\eta_{\text{tm}}$ supera $10\text{ mV}$].
-- [Síntesis del comportamiento con $j/j_{\text{lim}}$ a distintos SoC y corrientes, y limitaciones del modelo 1D].
+En conclusión, se puede visualizar que a medida que incrementa la capa límite y la densidad de corriente existe un mayor sobrepotencial.
 
 ## 7. Referencias
 
