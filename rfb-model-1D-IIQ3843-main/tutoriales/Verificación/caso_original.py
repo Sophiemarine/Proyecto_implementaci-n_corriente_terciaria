@@ -43,7 +43,7 @@ def verificar_nc(nc):
     V_sec = voltaje(cell_sec, y_sec)
 
     # Malla no uniforme: dx_ca
-    dx = p_cod["dx_ca"]
+    dx = np.array(cell_cod.mesh.cathode_mesh.dx)
     x = p_cod["x_ca"]
     es_uniforme = np.allclose(dx, dx[0], rtol=1e-6)
     int_j_dx = float(np.sum(p_cod["j_ca"] * dx))
