@@ -222,6 +222,9 @@ $$
 \sum_{n=1}^{N_C}\Delta x_n=L_c
 $$
 Se debe mencionar que para asegurar independencia de mallas, se realiza una corrida que calcula el voltaje, ∫j dx y su diferencia para NC=100 y NC=200.
+
+A través del agente Criterio.md de
+
 **Implementación de código**
 
 En la carpeta tutoriales, se puede observar la subcarpeta agentes que me fue útil para poder arreglar el formato del gráfico y ayudar a calcular la integral de la densidad de corriente local. 
@@ -231,6 +234,11 @@ Por otra parte, en la subcarpeta barridos se realiza un barrido de diferentes de
 Por último,se tiene una subcarpeta llamada verificación que permite evaluar los criterios de convergencia mencionados.
 
 **Párametros**
+
+
+
+**Resultados y disusión**
+
 
 
 
