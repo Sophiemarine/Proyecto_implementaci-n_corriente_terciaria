@@ -4,6 +4,7 @@ Copia docente de **rfbmodel-1D**, el modelo 1-D transitorio de una celda híbrid
 hidrógeno–vanadio (HVRFB), preparada para el curso **IIQ3843 Procesamiento de Hidrógeno para
 Energías Sostenibles** (Pontificia Universidad Católica de Chile, 2026).
 
+
 El código original es de J. Barros, F. Huerta y C. A. Pino-Muñoz y está publicado en Zenodo:
 [10.5281/zenodo.22274872](https://doi.org/10.5281/zenodo.22274872) (v1, 3 de septiembre de 2026).
 Esta copia agrega documentación en español, tutoriales ejecutables y una guía paso a paso para
