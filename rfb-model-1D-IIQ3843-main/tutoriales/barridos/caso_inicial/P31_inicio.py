@@ -25,9 +25,7 @@ import matplotlib.pyplot as plt
 from rfbmodel1D.cells.cell import Cell
 import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from iiq3843_utils import *
 
 SALIDA = Path("resultados"); SALIDA.mkdir(exist_ok=True)
