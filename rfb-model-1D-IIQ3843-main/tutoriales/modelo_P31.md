@@ -346,9 +346,20 @@ Transcripción conversación Antigravity:
 ![alt text](image-5.png)
 ![alt text](image-6.png)
 
+![alt text](image-7.png)
+![alt text](image-8.png)
+![alt text](image-9.png)
+## Resumen de los cambios para reducir los requerimientos computacionales (capacidad):
+- Se borraron integraciones redudantes previamente computadas para poder sacar V_sec
+- Se reducen el número de espesores de capa límite evaluados. Antes se evaluaban 5 espesores y ahora son 4 espesores.
+- Se disminuyen las dimensiones de los gráficos y la cantidad de píxeles de ellos (pasaron de dp=300 a dp=80).
+- No cargar ventanas gráficas externas (Al ocupar "Agg"). De manera directa se guarda.
+- Se incoorpora medidas para poder saber el costo de modelación como es la RAM, CPU, el tiempo total de modelación y el tiempo de CPU para poder consultar a antigravity si estos valores producían problemas de capacidad.
+- Por otra parte, se evaluó si el tiempo de integración (en la función integrar) era el adecuado y se comparó entre tiempos de integración de 9 seg y 12 seg. Se compararon entre sí y se estudió si llegaban a estado estacionario en este rango de tiempo. Se observaba que en este rango, el voltaje cambiaba 0.1 o 0.01, por lo tanto, no se encontraba en estado estacionario de manera previa. Además, de tener mayor gasto en el RAM y en la CPU. Por consiguiente, se mantuvo el valor de integración original(t=15 segundos).
 
 
-Resumen de los cambios:
+
+
 
 
 
