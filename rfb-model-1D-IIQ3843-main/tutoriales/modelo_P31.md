@@ -332,23 +332,7 @@ https://gemini.google.com/app/9d71fb982c22d876?utm_source=app_launcher&utm_mediu
 También, se utiliza Antigravity para la formulación de gráficos y de códigos de compruebación.
 Transcripción conversación Antigravity:
 
-![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.36.47 p.m..png>)
-
-![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.37.33 p.m..png>)
-
-![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.38.39 p.m..png>)
-![alt text](image-1.png)
-![alt text](<Captura de pantalla 2026-12-16 a la(s) 12.56.50 p.m..png>)
-![alt text](<Captura de pantalla 2026-12-16 a la(s) 12.57.24 p.m..png>)
-![alt text](image-2.png)
-![alt text](image-3.png)
-![alt text](image-4.png)
-![alt text](image-5.png)
-![alt text](image-6.png)
-
-![alt text](image-7.png)
-![alt text](image-8.png)
-![alt text](image-9.png)
+[text](modelo_P31.md) ![text](<../../Captura de pantalla 2026-12-09 a la(s) 5.36.47 p.m..png>) ![text](<../../Captura de pantalla 2026-12-09 a la(s) 5.37.33 p.m. copy.png>) ![text](<../../Captura de pantalla 2026-12-09 a la(s) 5.38.39 p.m..png>) ![text](<../../Captura de pantalla 2026-12-09 a la(s) 5.37.33 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.02.26 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.06.01 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.06.54 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.09.01 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.12.45 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.17.28 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 1.18.42 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 12.55.55 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 12.56.50 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 12.57.24 p.m..png>) ![text](<../../Captura de pantalla 2026-12-16 a la(s) 12.58.30 p.m..png>) ![text](../../image-1.png) ![text](../../image-2.png) ![text](../../image-3.png) ![text](../../image-4.png) ![text](../../image-5.png) ![text](../../image-6.png) ![text](../../image-7.png) ![text](../../image-8.png) ![text](../../image-9.png) ![text](../../image.png)
 ## Resumen de los cambios para reducir los requerimientos computacionales (capacidad):
 - Se borraron integraciones redudantes previamente computadas para poder sacar V_sec
 - Se reducen el número de espesores de capa límite evaluados. Antes se evaluaban 5 espesores y ahora son 4 espesores.
