@@ -41,8 +41,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from iiq3843_utils import *
-SALIDA = Path("resultados")
-SALIDA.mkdir(exist_ok=True)
+SALIDA = Path(__file__).resolve().parent / "resultados"
+SALIDA.mkdir(parents=True, exist_ok=True)
+
+print(f"Carpeta de resultados: {SALIDA}", flush=True)
 def barrido_completo(densidad_corriente, SOC,modo_actual,deltas):
     """
     Función que realiza un barrido completo de diferentes densidades de corriente, estados de carga y espesores de capa límite.
