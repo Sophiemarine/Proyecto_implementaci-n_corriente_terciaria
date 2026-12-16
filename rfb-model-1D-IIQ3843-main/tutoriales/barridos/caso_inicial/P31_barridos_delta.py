@@ -1,48 +1,64 @@
-from pathlib import Path
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from rfbmodel1D.cells.cell import Cell
-import time
-#import resource
-
-inicio_tiempo = time.perf_counter()
-inicio_cpu = time.process_time()
-
-SALIDA = Path("resultados"); SALIDA.mkdir(exist_ok=True)
 """
+
 P31 — Distribución de corriente terciaria en el cátodo
+
 ======================================================
 
 Realiza barridos de:
+
 - Espesor de capa límite (delta).
+
 - Densidad de corriente aplicada (J).
+
 - Estado de carga (SoC).
-- Grafica la distribución de corriente y sobrepotencial en el cátodo para cada barrido.
-- Compara los gráficos obtenidos con el modelo del código (modo "codigo"), el límite secundario (modo "secundaria") y el modelo terciario (modo "delta").
+
+Grafica la distribución de corriente y sobrepotencial en el
+
+cátodo y compara los modelos "codigo", "secundaria" y "delta".
+
 """
 
-
-
-
-from rfbmodel1D.cells.cell import Cell
-import sys
-import sys
 from pathlib import Path
+
+import sys
+
+import time
+
+import numpy as np
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+
+# Medición de recursos computacionales
+
+inicio_tiempo = time.perf_counter()
+
+inicio_cpu = time.process_time()
+
+# Configuración de rutas
 
 ruta_proyecto = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ruta_proyecto))
 
-from src.corriente_terciaria import *
-import sys
-from pathlib import Path
+sys.path.insert(0, str(ruta_proyecto))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Importación del modelo
+
+from rfbmodel1D.cells.cell import Cell
+
+from src.corriente_terciaria import *
+
 from iiq3843_utils import *
-SALIDA = Path("resultados")
-SALIDA.mkdir(exist_ok=True)
+
+# Carpeta de resultados junto al archivo Python
+
+SALIDA = Path(__file__).resolve().parent / "resultados"
+
+SALIDA.mkdir(parents=True, exist_ok=True)
 def barrido_completo(densidad_corriente, SOC,modo_actual,deltas):
     """
     Función que realiza un barrido completo de diferentes densidades de corriente, estados de carga y espesores de capa límite.
@@ -118,7 +134,7 @@ ESTILOS_ETA_TM = {
     (0.75, -1000.0): {"color": "#d62728", "linestyle": "--", "marker": "D", "label": "SoC = 0.75, J = -1000 A/m²"},
 }
 resultados_eta_tm = {}
-
+SALIDA.mkdir(patents=True, exists_ok=True)
 for soc in SOCs:  # barrido de diferentes estados de carga
     for J in densidades_corriente:  # barrido de diferentes densidades de corriente
         fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
