@@ -5,7 +5,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from rfbmodel1D.cells.cell import Cell
 import time
-import resource
+#import resource
 
 inicio_tiempo = time.perf_counter()
 inicio_cpu = time.process_time()
@@ -196,14 +196,14 @@ plt.close(fig_tm)
 tiempo_total = time.perf_counter() - inicio_tiempo
 tiempo_cpu = time.process_time() - inicio_cpu
 
-ram_max = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
+#ram_max = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
 cpu_promedio = 100 * tiempo_cpu / tiempo_total
 
 print("\n===== RECURSOS COMPUTACIONALES =====")
 print(f"Tiempo total: {tiempo_total:.2f} s")
 print(f"Tiempo CPU: {tiempo_cpu:.2f} s")
 print(f"CPU promedio: {cpu_promedio:.2f} %")
-print(f"RAM máxima: {ram_max:.2f} MiB")
+#print(f"RAM máxima: {ram_max:.2f} MiB")
 
 
     
