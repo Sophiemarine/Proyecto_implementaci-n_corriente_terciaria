@@ -281,9 +281,18 @@ Por otro lado, mediante el barrido de densidades de corriente y estados de carga
 
 Se puede visualizar que la diferencia de potencial se hace más evidente en densidades de corrientes altas y en bajos valores de estado de carga de batería. Esto se debe a que en altas densidades de corriente aumenta la tasa de reacción por la ley de Faraday. Por otra parte, un valor bajo de SOC indica que la concentración del reactante en comparación de la concentración de vanadio total. Al existir una menor disponibilidad de reactantes, se disminuye la densidad de corriente límite y la cantidad máximo que puede traslaar a la superficie. Además, en todos los casos  a medida que aumenta el espesor de la capa límite se puede visualizar que existe un incremento en la diferencia entre ambas densidades de corriente. Según las clases, se menciona que a medida que incrementa la densidad de corriente los efectos de los fenómenos de transporte se hacen más relevante. Con esta modelación, se puede visualizar que lo mencionado en clases.
 
-![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-500.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-500_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-1000_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-1000.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-500_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-500.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-1000_delta_barrido.png) ![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-1000.png)
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-500_delta_barrido.png)
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-500.png)
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-1000_delta_barrido.png)
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.20_J-1000.png)
 
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-500_delta_barrido.png)
 
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-500.png)
+
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-1000_delta_barrido.png)
+
+![alt text](barridos/caso_inicial/resultados/P31_SOC0.75_J-1000.png)
 
 A partir de estas imágenes, se observa que la limitación al transporte de masa es más pronunciada cerca del colector (
 x=0). Esto puede deberse a que el consumo de reactante es mayor porque los electrones recorren una menor distancia para participar en la reacción, lo que reduce la pérdida de potencial óhmico y favorece una cinética de reacción más rápida. Como resultado, el reactante se agota con mayor rapidez y se genera un mayor gradiente entre la concentración superficial y la del seno, incrementando la pérdida por transferencia de masa.
@@ -328,3 +337,19 @@ Transcripción conversación Antigravity:
 ![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.37.33 p.m..png>)
 
 ![alt text](<Captura de pantalla 2026-12-09 a la(s) 5.38.39 p.m..png>)
+![alt text](image-1.png)
+![alt text](<Captura de pantalla 2026-12-16 a la(s) 12.56.50 p.m..png>)
+![alt text](<Captura de pantalla 2026-12-16 a la(s) 12.57.24 p.m..png>)
+![alt text](image-2.png)
+![alt text](image-3.png)
+![alt text](image-4.png)
+![alt text](image-5.png)
+![alt text](image-6.png)
+
+
+
+Resumen de los cambios:
+
+
+
+
