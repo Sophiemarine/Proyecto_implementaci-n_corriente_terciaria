@@ -1,8 +1,14 @@
 from pathlib import Path
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 from rfbmodel1D.cells.cell import Cell
+import time
+import resource
+
+inicio_tiempo = time.perf_counter()
+inicio_cpu = time.process_time()
 
 SALIDA = Path("resultados"); SALIDA.mkdir(exist_ok=True)
 """
@@ -17,9 +23,7 @@ Realiza barridos de:
 - Compara los gráficos obtenidos con el modelo del código (modo "codigo"), el límite secundario (modo "secundaria") y el modelo terciario (modo "delta").
 """
 
-from pathlib import Path
-import numpy as np
-import matplotlib.pyplot as plt
+
 
 
 from rfbmodel1D.cells.cell import Cell
@@ -54,7 +58,7 @@ def barrido_completo(densidad_corriente, SOC,modo_actual,deltas):
     # Barrido completo de diferentes densidades de corriente, estados de carga y espesores de capa límite.
     cell, y0, yp0 = construir_celda_terciaria(
                         SOC, densidad_corriente, modo=modo_actual, delta=float(deltas))
-    sol = integrar(cell, y0, yp0, 15)
+    sol = integrar(cell, y0, yp0, 12)
     if sol.success==False:#Si no se logra la convergencia, se sigue con la siguiente combinación.
         print(f"No convergió: SoC={SOC}, J={densidad_corriente}, delta={deltas}")
         raise ValueError("No se encontró solución")
@@ -86,7 +90,7 @@ densidades_corriente=np.array([-500.0, -1000.0]) #Lista de densidades de corrien
 SOCs=np.array([0.2, 0.75]) #Lista de estados de carga a barrer. Float entre 0 y 1.
 cell_anterior, y0_anterior, yp0_anterior = construir_celda_terciaria(SOCs[0], densidades_corriente[0], modo="delta", delta=float(1e-5))#Se realiza la construcción de la celda con un delta aleatorio para obtener el rango de delta que se utilizará en el barrido completo.
 lista_deltas = cell_anterior.calcular_delta()#Se calcula el rango de delta que se utilizará en el barrido completo.
-deltas = np.linspace(lista_deltas[0], lista_deltas[1], 5)#Se crea un rango de delta a partir del rango calculado.
+deltas = np.linspace(lista_deltas[0], lista_deltas[1], 4)#Se crea un rango de delta a partir del rango calculado.
 modos = ["codigo", "secundaria","delta"]#Se definen los modos a barrer.
 ESTILOS_MODO = {
     "codigo": {"color": "#1f77b4", "linestyle": "-", "linewidth": 2.0, "label": "Código"},
@@ -117,8 +121,8 @@ resultados_eta_tm = {}
 
 for soc in SOCs:  # barrido de diferentes estados de carga
     for J in densidades_corriente:  # barrido de diferentes densidades de corriente
-        fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
-        fig2, ax2 = plt.subplots(1, 2, figsize=(12, 4.5))
+        fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
+        fig2, ax2 = plt.subplots(1, 2, figsize=(9, 3.5))
         fig.suptitle(f"Comparación de modos | SoC = {soc:.2f} | J = {J:.0f} A/m²", fontsize=12, fontweight="bold")
         fig2.suptitle(f"Barrido de δ | SoC = {soc:.2f} | J = {J:.0f} A/m²", fontsize=12, fontweight="bold")
 
@@ -126,9 +130,12 @@ for soc in SOCs:  # barrido de diferentes estados de carga
         V_sec = None
 
         for modo in modos:
+            primer_delta = None
             if modo == "delta":
                 for idx, delta in enumerate(deltas):  # barrido de diferentes espesores de capa límite
                     V, p, beta0 = barrido_completo(J, soc, modo, delta)
+                    if idx == 0:
+                        primer_delta = (V, p, beta0)
                     V_delta_list.append(V)
                     print(
                         f"SoC={soc:.2f} | "
@@ -147,10 +154,13 @@ for soc in SOCs:  # barrido de diferentes estados de carga
                 estilizar_eje(ax2[1], "Distribución de sobrepotencial", "x [mm]", "η [mV]")
                 fig2.tight_layout(rect=[0, 0, 1, 0.94])
                 archivo2 = SALIDA / f"P31_SOC{soc:.2f}_J{J:.0f}_delta_barrido.png"
-                fig2.savefig(archivo2, dpi=300, bbox_inches="tight")
+                fig2.savefig(archivo2, dpi=80)
                 plt.close(fig2)
 
-            V, p, beta0 = barrido_completo(J, soc, modo, deltas[0])
+            if modo == "delta":
+                V, p, beta0 = primer_delta
+            else:
+                V, p, beta0 = barrido_completo(J, soc, modo, deltas[0])
             if modo == "secundaria":
                 V_sec = V
             print(
@@ -171,7 +181,7 @@ for soc in SOCs:  # barrido de diferentes estados de carga
         estilizar_eje(ax[1], "Distribución de sobrepotencial", "x [mm]", "η [mV]")
         fig.tight_layout(rect=[0, 0, 1, 0.94])
         archivo = SALIDA / f"P31_SOC{soc:.2f}_J{J:.0f}.png"
-        fig.savefig(archivo, dpi=300, bbox_inches="tight")
+        fig.savefig(archivo, dpi=80)
         plt.close(fig)
 
 fig_tm, ax_tm = plt.subplots(figsize=(7.5, 4.8))
@@ -181,9 +191,19 @@ for (soc_val, J_val), eta_tm_mV in resultados_eta_tm.items():
 
 estilizar_eje(ax_tm, "Sobrepotencial de transferencia de masa (η_tm = V_sec − V)", "δ [µm]", "η_tm [mV]")
 fig_tm.tight_layout()
-fig_tm.savefig(SALIDA / "P31_eta_tm_vs_delta.png", dpi=300, bbox_inches="tight")
+fig_tm.savefig(SALIDA / "P31_eta_tm_vs_delta.png", dpi=80)
 plt.close(fig_tm)
+tiempo_total = time.perf_counter() - inicio_tiempo
+tiempo_cpu = time.process_time() - inicio_cpu
 
+ram_max = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
+cpu_promedio = 100 * tiempo_cpu / tiempo_total
+
+print("\n===== RECURSOS COMPUTACIONALES =====")
+print(f"Tiempo total: {tiempo_total:.2f} s")
+print(f"Tiempo CPU: {tiempo_cpu:.2f} s")
+print(f"CPU promedio: {cpu_promedio:.2f} %")
+print(f"RAM máxima: {ram_max:.2f} MiB")
 
 
     
