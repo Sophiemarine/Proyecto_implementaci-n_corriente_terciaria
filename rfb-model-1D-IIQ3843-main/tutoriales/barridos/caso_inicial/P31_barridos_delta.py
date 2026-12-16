@@ -58,7 +58,7 @@ def barrido_completo(densidad_corriente, SOC,modo_actual,deltas):
     # Barrido completo de diferentes densidades de corriente, estados de carga y espesores de capa límite.
     cell, y0, yp0 = construir_celda_terciaria(
                         SOC, densidad_corriente, modo=modo_actual, delta=float(deltas))
-    sol = integrar(cell, y0, yp0, 12)
+    sol = integrar(cell, y0, yp0, 15)
     if sol.success==False:#Si no se logra la convergencia, se sigue con la siguiente combinación.
         print(f"No convergió: SoC={SOC}, J={densidad_corriente}, delta={deltas}")
         raise ValueError("No se encontró solución")
